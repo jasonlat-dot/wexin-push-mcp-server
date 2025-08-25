@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: wexin-push-mcp-server
+  ai:
+    mcp:
+      server:
+        name: ${spring.application.name}
+        version: 1.0
+  main:
+    banner-mode: off
+    web-application-type: none
+logging:
+  pattern:
+    console:
+  file:
+    name: ${spring.application.name}.log
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+
+wechat:
+  api:
+    original-id: gh_19674398cb20
+    appid: wxae5eccc3b6930993
+    appsecret: 8fdec049feb30865cc9bb0e1c0b7dad3
+    template-id: PhVVqJwyMustdEa2RKMRgl4mU4ZJgdm5hPtsDIns8ms
+    touser: oxd-l6lb0KOF5KRwBy7GDHxeXaeE
