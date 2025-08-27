@@ -8,13 +8,16 @@ spring:
         version: 1.0
   main:
     banner-mode: off
-    web-application-type: none
+    # stdio 模式打开， sse模式注释掉
+#    web-application-type: none
 logging:
-  pattern:
-    console:
+  # stdio 模式打开， sse模式注释掉
+  #  pattern:
+  #    console:
   file:
-    name: ${spring.application.name}.log
+    name: ./data/mcp/${spring.application.name}.log
 server:
+  port: 8102
   servlet:
     encoding:
       charset: UTF-8

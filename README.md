@@ -63,6 +63,10 @@ mvn clean package
 
 ### 2. MCP 配置
 
+本服务支持两种 MCP 连接模式：**STDIO 模式**和 **SSE 模式**。
+
+#### 方式一：STDIO 模式（推荐）
+
 在您的 MCP 客户端配置文件中添加以下配置：
 
 ```json
@@ -82,6 +86,72 @@ mvn clean package
         "--wechat.api.template_id=PhVVqJwyMustdEa2RKMRgl4mU4ZJgdm5hPtsDIns8ms",
         "--wechat.api.touser=oxd-l6lb0KOF5KRwBy7GDHxeXaeE"
       ]
+    }
+  }
+}
+```
+
+#### 方式二：SSE 模式
+
+对于需要通过 HTTP 连接的场景，可以使用 SSE（Server-Sent Events）模式：
+
+**1. 启动服务器**
+
+使用 Docker 部署（推荐）：
+
+```bash
+# 构建 Docker 镜像
+cd dev-ops/software
+./build.sh
+
+# 运行容器
+docker run -d \
+  --name wechat-mcp-server \
+  -p 8102:8102 \
+  -e WECHAT_API_ORIGINAL_ID=gh_19674398cb20 \
+  -e WECHAT_API_APPID=wxae5eccc3b6930993 \
+  -e WECHAT_API_APPSECRET=8fdec049feb30865cc9bb0e1c0b7dad3 \
+  -e WECHAT_API_TEMPLATE_ID=PhVVqJwyMustdEa2RKMRgl4mU4ZJgdm5hPtsDIns8ms \
+  -e WECHAT_API_TOUSER=oxd-l6lb0KOF5KRwBy7GDHxeXaeE \
+  wechat-mcp-server:latest
+```
+
+或直接运行 JAR 文件：
+
+```bash
+java -jar wechat-push-mcp-server.jar \
+  --server.port=8102 \
+  --wechat.api.original_id=gh_19674398cb20 \
+  --wechat.api.appid=wxae5eccc3b6930993 \
+  --wechat.api.appsecret=8fdec049feb30865cc9bb0e1c0b7dad3 \
+  --wechat.api.template_id=PhVVqJwyMustdEa2RKMRgl4mU4ZJgdm5hPtsDIns8ms \
+  --wechat.api.touser=oxd-l6lb0KOF5KRwBy7GDHxeXaeE
+```
+
+**2. 客户端配置**
+
+在您的 Spring AI 应用配置中添加：
+
+```yaml
+spring:
+  ai:
+    mcp:
+      client:
+        request-timeout: 360s
+        sse:
+          connections:
+            mcp-server-wechat:
+              url: http://127.0.0.1:8102
+```
+
+或在 MCP 客户端配置文件中添加：
+
+```json
+{
+  "mcpServers": {
+    "wexin-push-mcp-server": {
+      "url": "http://127.0.0.1:8102",
+      "type": "sse"
     }
   }
 }
